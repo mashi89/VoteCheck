@@ -212,6 +212,7 @@ than the upstream payload, became the thing being projected.
 | Endpoint | Purpose |
 |----------|---------|
 | `GET /api/v1/sessions?count=50` | Latest divisions, newest first |
+| `GET /api/v1/sessions/after/{id}?count=50` | Exact count of divisions after a client's cursor, plus the newest |
 | `GET /api/v1/sessions/{id}` | One division with its party distribution |
 | `GET /api/v1/sessions/{id}/votes?party=kok` | Individual ballots, optionally one group |
 | `GET /api/v1/mps?name=` | Members, filterable by name |
