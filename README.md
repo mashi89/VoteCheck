@@ -47,6 +47,7 @@ upstream, so it is fast and cannot be knocked over by api.eduskunta.fi having a 
 | Endpoint | Returns |
 |---|---|
 | `GET /api/v1/sessions?count=50` | Latest divisions |
+| `GET /api/v1/sessions/after/{id}?count=50` | How many divisions came after `{id}`, and the newest of them; 404 for an unknown id |
 | `GET /api/v1/sessions/{id}` | One division with its party, government/opposition and electoral-district breakdowns |
 | `GET /api/v1/sessions/{id}/votes?party=kok` | Individual ballots, optionally one group |
 | `GET /api/v1/mps?name=` | Members, filterable by name |
@@ -59,6 +60,16 @@ no English on vote data, so `lang=en` falls back to Finnish rather than returnin
 Party abbreviations and vote values stay canonical Finnish — they are identifiers, not prose.
 Ballots are a separate call from the party distribution on purpose, so a caller showing only
 the split never pays for 199 rows.
+
+### Following new votes
+
+`/feed.xml` is an Atom feed of the latest divisions, and every page links to it, so a feed
+reader finds it from the site's address alone. A widget or notifier that also wants to know
+how many votes its user has not reviewed keeps the id of the last one they did, and asks
+`/api/v1/sessions/after/{id}`. `total` is exact however far behind that is. Which votes
+someone has reviewed stays on their own device, because the site has no accounts. New
+divisions appear within the sync interval (`VoteCheck:SyncPollMinutes`, 15 by default) plus
+the five-minute output cache.
 
 Cross-origin access is off unless a deployment names its origins (`VoteCheck:AllowedOrigins`).
 

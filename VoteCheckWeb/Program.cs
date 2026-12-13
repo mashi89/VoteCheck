@@ -112,11 +112,29 @@ app.MapGet( "/sitemap.xml", ( Queries q, HttpContext ctx ) => {
     return Results.Text( sb.ToString(), "application/xml" );
 } ).ExcludeFromDescription();
 
+// Atom for feed readers and widgets: a stable URL to poll that says "this is new". The
+// output cache's five minutes sit well inside the sync's poll interval, so caching adds
+// nothing noticeable to how late a new vote is announced.
+app.MapGet( "/feed.xml", ( Queries q, HttpContext ctx, int count = 50 ) =>
+    Results.Text(
+        VoteCheckWeb.Feed.AtomFeed.Build(
+            q.LatestSessions( Math.Clamp( count, 1, 200 ) ), $"{ctx.Request.Scheme}://{ctx.Request.Host}" ),
+        "application/atom+xml; charset=utf-8" ) ).ExcludeFromDescription();
+
 // JSON API — the same surface the future mobile app consumes.
 var api = app.MapGroup( "/api/v1" ).CacheOutput();
 
 api.MapGet( "/sessions", ( Queries q, int count = 50, string? lang = null ) =>
     q.LatestSessions( Math.Clamp( count, 1, 200 ), lang ) );
+
+// What a client has not yet seen: everything after the last division it knows about. The
+// client keeps its own cursor, since the site has no accounts and "reviewed" belongs to the
+// person, not the server. Total is exact however far behind the cursor is; sessions holds
+// only the newest `count` of them.
+api.MapGet( "/sessions/after/{id}", ( Queries q, string id, int count = 50, string? lang = null ) =>
+    q.SessionsAfterId( id, Math.Clamp( count, 0, 200 ), lang ) is { } after
+        ? Results.Ok( after )
+        : Results.NotFound() );
 
 api.MapGet( "/sessions/{id}", ( Queries q, string id, string? lang = null ) =>
     q.GetSession( id, lang ) is { } session

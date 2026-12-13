@@ -19,6 +19,8 @@
     <meta name="description" content="@description" />
     <link rel="canonical" href="@canonical" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    @* Autodiscovery: a feed reader given any page of the site finds the feed on its own. *@
+    <link rel="alternate" type="application/atom+xml" title="Edustajavahti — äänestykset" href="/feed.xml" />
 
     <meta property="og:site_name" content="Edustajavahti" />
     <meta property="og:type" content="@(ViewData["OgType"] as string ?? "website")" />

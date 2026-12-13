@@ -35,6 +35,12 @@ public sealed record SessionSummary( string Id, string Date, string Title, strin
     }
 }
 
+// What arrived after a division the client already knows about. Total counts every one of
+// them, while Sessions holds only the newest few. A client that tracks what its user has
+// reviewed needs the full count even when the user has fallen further behind than any page
+// it would want to download.
+public sealed record SessionsAfter( string After, int Total, IReadOnlyList<SessionSummary> Sessions );
+
 public sealed record MpSummary( int PersonNumber, string FirstName, string LastName, string Party );
 
 public sealed record MpVote( string SessionId, string Date, string Title, string Vote );
@@ -123,6 +129,48 @@ public sealed class Queries {
         cmd.Parameters.AddWithValue( "$count", count );
         cmd.Parameters.AddWithValue( "$sv", IsSwedish( lang ) ? 1 : 0 );
         return ReadSessions( cmd );
+    }
+
+    // Divisions after the given one, newest first, or null when that division is not held.
+    // Null rather than "everything" for an unknown id: a client with a stale or mistyped
+    // cursor would otherwise report the whole archive as unread.
+    //
+    // "After" means chronologically after, compared on the year/session/vote columns as a row
+    // value, never on the identifier text. Annulled divisions are not counted, because no page
+    // lists them, but one can still serve as the cursor, since it has a place in the sequence.
+    public SessionsAfter? SessionsAfterId( string afterId, int count, string? lang = null ) {
+        using var conn = _db.Open();
+
+        const string Later = """
+            FROM session s, ( SELECT vp_year, session_number, vote_number FROM session WHERE id = $after ) a
+            WHERE s.cancelled = 0
+              AND ( s.vp_year, s.session_number, s.vote_number ) > ( a.vp_year, a.session_number, a.vote_number )
+            """;
+
+        using ( var exists = conn.CreateCommand() ) {
+            exists.CommandText = "SELECT 1 FROM session WHERE id = $after";
+            exists.Parameters.AddWithValue( "$after", afterId );
+            if ( exists.ExecuteScalar() is null ) return null;
+        }
+
+        int total;
+        using ( var cmd = conn.CreateCommand() ) {
+            cmd.CommandText = $"SELECT COUNT(*) {Later}";
+            cmd.Parameters.AddWithValue( "$after", afterId );
+            total = Convert.ToInt32( cmd.ExecuteScalar() );
+        }
+
+        using var list = conn.CreateCommand();
+        list.CommandText = $"""
+            SELECT s.id, s.date, {LocalizedTitle}, {LocalizedSubject},
+                   s.result_yes, s.result_no, s.result_blank, s.result_absent
+            {Later}
+            ORDER BY s.vp_year DESC, s.session_number DESC, s.vote_number DESC LIMIT $count
+            """;
+        list.Parameters.AddWithValue( "$after", afterId );
+        list.Parameters.AddWithValue( "$count", count );
+        list.Parameters.AddWithValue( "$sv", IsSwedish( lang ) ? 1 : 0 );
+        return new SessionsAfter( afterId, total, ReadSessions( list ) );
     }
 
     public IReadOnlyList<SessionSummary> SearchSessions( string query, int count, string? lang = null ) {
