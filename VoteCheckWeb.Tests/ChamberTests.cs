@@ -130,6 +130,72 @@ public class ChamberTests {
     }
 
     [TestMethod]
+    public void AOneMemberGroupsLabelNoLongerStretchesTheBox() {
+        // A one-member group has no width to sit under a name: its label floated off past
+        // the edge of the chamber and stretched the box from 1.54 to 2.18 wide per unit
+        // tall, shrinking the drawing (#50).
+        var plan = Chamber.Arrange( Division() );
+
+        Assert.IsTrue( plan.Width / plan.Height < 2.0,
+            $"{plan.Width}x{plan.Height} is stretched by a label floating past the seats" );
+    }
+
+    [TestMethod]
+    public void CrowdedLabelsGoToTheLargerGroupNotTheLeftmost() {
+        // In the 199-seat division, Vihreät (13 seats) and Keskusta (23) want the same strip
+        // above the fan, as do KD (5) and RKP (10). Settling that left to right kept the
+        // smaller groups' names and dropped the larger ones (#50).
+        var labels = Chamber.Arrange( Division() ).Labels.Select( l => l.Text ).ToList();
+
+        CollectionAssert.Contains( labels, "KESK" );
+        CollectionAssert.Contains( labels, "RKP" );
+        CollectionAssert.DoesNotContain( labels, "VIHR" );
+        CollectionAssert.DoesNotContain( labels, "KD" );
+    }
+
+    [TestMethod]
+    public void OneMemberGroupsAreLeftUnlabelled() {
+        var labels = Chamber.Arrange( Division() ).Labels.Select( l => l.Text ).ToList();
+        CollectionAssert.DoesNotContain( labels, "LIIK" );
+        CollectionAssert.DoesNotContain( labels, "TV" );
+    }
+
+    [TestMethod]
+    public void LabelsNeverOverlapEachOther() {
+        foreach ( var n in new[] { 16, 40, 99, 150, 199, 240 } ) {
+            var labels = Chamber.Arrange( Ballots( n ) ).Labels.OrderBy( l => l.X ).ToList();
+            for ( var i = 1; i < labels.Count; i++ ) {
+                var previousRight = labels[ i - 1 ].X + EstimatedHalfWidth( labels[ i - 1 ].Text );
+                var left = labels[ i ].X - EstimatedHalfWidth( labels[ i ].Text );
+                Assert.IsTrue( left >= previousRight,
+                    $"{n} ballots: {labels[ i ].Text} overlaps {labels[ i - 1 ].Text}" );
+            }
+        }
+    }
+
+    // The same deliberately-wide estimate the diagram uses to reserve room for a label.
+    private static double EstimatedHalfWidth( string text ) => text.Length * 17 * 0.34;
+
+    [TestMethod]
+    public void EveryLabelSitsOverAtLeastHalfOfItsOwnGroup() {
+        // A label centred over a wedge with less than half its width of seats beneath it is
+        // a stray word rather than a caption (#50).
+        var ballots = Division();
+        var plan = Chamber.Arrange( ballots );
+        var partyByText = ballots.GroupBy( b => b.Party )
+            .ToDictionary( g => Party.ShortName( g.Key ), g => g.Key );
+
+        foreach ( var label in plan.Labels ) {
+            var seats = plan.Seats.Where( s => s.Party == partyByText[ label.Text ] ).ToList();
+            var radians = ( seats.Max( s => s.Angle ) - seats.Min( s => s.Angle ) ) * Math.PI / 180;
+            var span = radians * ( 300 + ( 300 - 300 / 2.43 ) / 7 * 0.85 );
+            Assert.IsTrue( span >= EstimatedHalfWidth( label.Text ),
+                $"{label.Text} spans {span:0.0}px but its label needs at least "
+                + $"{EstimatedHalfWidth( label.Text ):0.0}px of seats to sit over" );
+        }
+    }
+
+    [TestMethod]
     public void LabelsFitInsideTheReportedBox() {
         // Labels are set outside the outer row, so measuring the box from the seats alone cut
         // the ones above the top of the fan clean off — silently, since SVG simply does not

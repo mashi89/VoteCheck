@@ -304,20 +304,25 @@ public static class Chamber {
     }
 
     // A short name under each group, set below the outer edge of its seats.
+    //
+    // Labels share one strip of space above the fan, so two of them can want the same place.
+    // Collisions are resolved by group size, largest first, rather than in left-to-right
+    // sweep order: a 23-seat group's name is worth more than a 1-seat group's, whichever
+    // happens to sit further left. A group whose wedge is too narrow to sit under at least
+    // half of its own name gets no label — a one-member group spans no width at all — rather
+    // than floating a stray word past the edge of the chamber and stretching the whole box.
     private static List<ChamberLabel> Labels( List<Seat> seats ) {
-        var labels = new List<ChamberLabel>();
-        var placedRight = double.MinValue;
-        var first = true;
+        var candidates = new List<(ChamberLabel Label, double Left, double Right, int Size)>();
+        var radius = OuterRadius + RowGap * 0.85;
 
-        foreach ( var group in seats.GroupBy( s => s.Party )
-                                    .OrderByDescending( g => g.Max( s => s.Angle ) ) ) {
+        foreach ( var group in seats.GroupBy( s => s.Party ) ) {
             var text = Party.ShortName( group.Key );
+            var half = HalfWidth( text );
 
             // Centred on the group's middle angle and set outside the outer row, which is
             // where there is room — the middle of a wedge is full of seats.
             var midAngle = ( group.Min( s => s.Angle ) + group.Max( s => s.Angle ) ) / 2;
             var radians = midAngle * Math.PI / 180;
-            var radius = OuterRadius + RowGap * 0.85;
 
             // The seats have been shifted into the viewBox, so the centre of the fan has moved
             // with them. Recover it from any seat: its polar coordinates are known exactly.
@@ -325,21 +330,29 @@ public static class Chamber {
             var cx = any.X - RowRadius( any.Row ) * Math.Cos( any.Angle * Math.PI / 180 );
             var cy = any.Y + RowRadius( any.Row ) * Math.Sin( any.Angle * Math.PI / 180 );
 
+            // How wide the group's own wedge is along the arc the label is set on. At least
+            // half of a label has to sit over the group's own seats; a one-member group spans
+            // nothing, so its name would have no seats to sit over at all.
+            var span = ( group.Max( s => s.Angle ) - group.Min( s => s.Angle ) ) * Math.PI / 180 * radius;
+            if ( span < half ) continue;
+
             var lx = cx + radius * Math.Cos( radians );
             var ly = cy - radius * Math.Sin( radians ) + LabelSize * 0.35;
-
-            var half = HalfWidth( text );
-
-            // Groups come in descending angle, which is left to right across the page, so each
-            // label is checked against the right edge of the one before it.
-            if ( !first && lx - half < placedRight ) continue;
-
-            labels.Add( new ChamberLabel( Round( lx ), Round( ly ), text ) );
-            placedRight = lx + half;
-            first = false;
+            var label = new ChamberLabel( Round( lx ), Round( ly ), text );
+            candidates.Add( (label, lx - half, lx + half, group.Count()) );
         }
 
-        return labels;
+        var placed = new List<(double Left, double Right)>();
+        var chosen = new List<ChamberLabel>();
+        foreach ( var candidate in candidates
+                     .OrderByDescending( c => c.Size )
+                     .ThenBy( c => c.Left ) ) {
+            if ( placed.Any( p => candidate.Left < p.Right && p.Left < candidate.Right ) ) continue;
+            placed.Add( (candidate.Left, candidate.Right) );
+            chosen.Add( candidate.Label );
+        }
+
+        return chosen.OrderBy( l => l.X ).ThenBy( l => l.Text ).ToList();
     }
 
     private static string Point( double cx, double cy, double radius, double angleDeg ) {

@@ -702,7 +702,9 @@ says so on the page. Absent members are drawn hollow rather than given a fifth c
 difference in shape as well as hue. The geometry is generated, so its truthfulness is asserted
 rather than eyeballed: every member seated exactly once, each group contiguous, nothing outside
 the viewBox, and 199 ballots treated as a full chamber because the Speaker does not vote.
-Its label placement is still wrong in two ways — [#50](https://github.com/mashi89/VoteCheck/issues/50).
+Labels are settled by group size, largest first, and a group too narrow to sit under at
+least half its own name goes unlabelled, so a one-member group's word cannot float past the
+chamber and stretch the box ([#50](https://github.com/mashi89/VoteCheck/issues/50)).
 
 **The design system reaches the whole site.** The front page and search share one division row
 as a partial; the member profile shows the breakdown behind its attendance figure using the
@@ -874,10 +876,6 @@ Not steps, but they expire, which is why they are written down rather than left 
 
 ### Known defects
 
-- [#50](https://github.com/mashi89/VoteCheck/issues/50) — the chamber drops a 23-member group's
-  label while keeping a one-member group's, because collisions are resolved in sweep order
-  rather than by group size; and a one-member group's label floats off on its own, stretching
-  the viewBox and shrinking the chamber.
 - The deployment runbook, found during the rebuild, each with a fix in review:
   [#72](https://github.com/mashi89/VoteCheck/issues/72) the UpCloud rules drop the server's own
   return traffic ([#75](https://github.com/mashi89/VoteCheck/pull/75));
