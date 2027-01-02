@@ -143,6 +143,33 @@ namespace VoteCheck.Core.Tests
         }
 
         [TestMethod]
+        public void DescribedProposal_IsNotReplacedByAHandedOutStatement()
+        {
+            // The vote says only "ehdotus". The minutes state her one described proposal, and that
+            // she also handed out a statement does not make the attachment's text the one voted on.
+            var side = Vote("Mietintö ”jaa”, Tiina Elon ehdotus ”ei”.",
+                "Keskustelussa edustaja Tiina Elo on edustaja Mai Kivelän kannattamana ehdottanut, että asia palautetaan valiokuntaan. "
+                + "Keskustelussa edustaja Tiina Elo on edustaja Mai Kivelän kannattamana tehnyt lausumaehdotuksen, joka on toimitettu edustajille. (Pöytäkirjan liite 5A)").Ei!;
+
+            Assert.AreEqual("Asia palautetaan valiokuntaan.", side.Teksti);
+            Assert.IsNull(side.Liite);
+            Assert.IsFalse(Attachment("Lausumaehdotus", "Tiina Elo (vihr) Mai Kivelän (vas) kannattamana:", "\"Eduskunta edellyttää A.\"").Resolve(side, "EDK-1"));
+            Assert.AreEqual("Asia palautetaan valiokuntaan.", side.Teksti);
+        }
+
+        [TestMethod]
+        [DataRow("Saara Hyrkön ehdotus 99999999999")]
+        [DataRow("Saara Hyrkön edustajille toimitettu ehdotus 99999999999")]
+        public void NumberTooLargeToRead_IsNotTakenForTheFirstStatement(string proposal)
+        {
+            var side = Vote($"Mietintö ”jaa”, {proposal} ”ei”.",
+                "Keskustelussa edustaja Saara Hyrkkö on edustaja Hanna Sarkkisen kannattamana tehnyt kaksi lausumaehdotusta, jotka on toimitettu edustajille. (Pöytäkirjan liite 5A)").Ei!;
+
+            Assert.IsNull(side.Liite);
+            Assert.IsFalse(Attachment(Hyrkko).Resolve(side, "EDK-1"));
+        }
+
+        [TestMethod]
         public void LisaksiYleiskeskustelussa_IsRead()
         {
             // 2025-106-1: the second sentence was skipped for its small y.

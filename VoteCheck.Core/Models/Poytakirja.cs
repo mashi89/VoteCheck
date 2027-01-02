@@ -406,15 +406,18 @@ namespace VoteCheck.Core.Models
             // Handed-out texts are theirs for certain when the side says so, or when they made
             // no others that carry a number of their own.
             var ownStatements = context.OtherStatements.Count(o => SameMember(o, owner));
-            LiiteViite? InAttachment(int n) =>
-                !match.Groups["dissent"].Success && context.Attachment is { } a && handedOut.Count == 1 && n <= handedOut[0].Count
+            // A side without a number can mean the first. One whose number cannot be read means
+            // none of them.
+            int? stated = !match.Groups["n"].Success ? 1 : int.TryParse(match.Groups["n"].Value, out var parsed) ? parsed : null;
+            LiiteViite? InAttachment() =>
+                !match.Groups["dissent"].Success && context.Attachment is { } a && handedOut.Count == 1 && stated is { } n && n <= handedOut[0].Count
                 && (match.Groups["handed"].Success || (fromDissent.Count == 0 && ownStatements == 1))
                     ? new LiiteViite { Edktunnus = a.Id, Nimi = a.Name, Tekija = handedOut[0].Owner, Numero = n, Maara = handedOut[0].Count }
                     : null;
 
             if (match.Groups["handed"].Success)
             {
-                option.Liite = InAttachment(match.Groups["n"].Success && int.TryParse(match.Groups["n"].Value, out var h) ? h : 1);
+                option.Liite = InAttachment();
                 // An amendment handed out is one the debate's record describes in words.
                 if (option.Liite == null && !match.Groups["n"].Success && handedOut.Count == 0
                     && context.Described.Where(d => SameMember(d.Owner, owner)).ToList() is { Count: 1 } only)
@@ -422,7 +425,7 @@ namespace VoteCheck.Core.Models
                 return option;
             }
 
-            option.Liite = InAttachment(match.Groups["n"].Success && int.TryParse(match.Groups["n"].Value, out var number) ? number : 1);
+            option.Liite = InAttachment();
             if (!match.Groups["n"].Success && option.Liite?.Maara > 1)
                 option.Liite = null;
 
@@ -465,6 +468,7 @@ namespace VoteCheck.Core.Models
             if (candidates.Count == 1)
             {
                 option.Teksti = candidates[0].Text;
+                option.Liite = null;
 
                 // "Lakiehdotukset hyväksytään vastalauseen 1 mukaisina", on a vote about one
                 // section: the dissent's wording of that section is what Ei would have adopted.
