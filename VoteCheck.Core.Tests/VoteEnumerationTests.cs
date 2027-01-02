@@ -140,21 +140,5 @@ namespace VoteCheck.Core.Tests
 
             Assert.IsNotNull(handler.RequestUserAgent, "no User-Agent would mean 403 upstream");
         }
-
-        [TestMethod]
-        public async Task GetVotePageAsync_IsNotCached()
-        {
-            // Enumeration is a one-pass bulk read; caching it would evict the hot entries
-            // the decorator exists to hold.
-            var inner = new FakeEduskuntaClient();
-            var cache = new Microsoft.Extensions.Caching.Memory.MemoryCache(
-                new Microsoft.Extensions.Caching.Memory.MemoryCacheOptions());
-            var client = new CachingEduskuntaClient(inner, cache);
-
-            await client.GetVotePageAsync(2023, 0, 50);
-            await client.GetVotePageAsync(2023, 0, 50);
-
-            Assert.AreEqual(2, inner.VotePageCalls);
-        }
     }
 }

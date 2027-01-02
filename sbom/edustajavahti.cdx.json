@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.6",
-  "serialNumber": "urn:uuid:beb6a857-a4b6-50ef-a7f5-0642dac7e5aa",
+  "serialNumber": "urn:uuid:f7b2c141-b304-57e2-b089-b7c7aea377bf",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-30T13:19:22Z",
+    "timestamp": "2027-01-02T09:49:20Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -387,270 +387,6 @@
         {
           "name": "edustajavahti:sbom:assetScope",
           "value": "build-only"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@8.0.0",
-      "authors": [
-        {
-          "name": "Microsoft"
-        }
-      ],
-      "name": "Microsoft.Extensions.Caching.Abstractions",
-      "version": "8.0.0",
-      "description": "Caching abstractions for in-memory cache and distributed cache.\n\nCommonly Used Types:\nMicrosoft.Extensions.Caching.Distributed.IDistributedCache\nMicrosoft.Extensions.Caching.Memory.IMemoryCache",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1FDC30912CC1EAD9362F70853DE219A9DC7070BC28F621E387185670E605746EE2F13B0DF9DB03D0B1F8919D4BDAAD40EBE9F8203E3A0CBB61145AA8848BE136"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "© Microsoft Corporation. All rights reserved.",
-      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@8.0.0",
-      "externalReferences": [
-        {
-          "url": "https://dot.net/",
-          "type": "website"
-        },
-        {
-          "url": "https://github.com/dotnet/runtime",
-          "type": "vcs"
-        }
-      ],
-      "properties": [
-        {
-          "name": "edustajavahti:sbom:assetScope",
-          "value": "runtime"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Caching.Memory@8.0.1",
-      "authors": [
-        {
-          "name": "Microsoft"
-        }
-      ],
-      "name": "Microsoft.Extensions.Caching.Memory",
-      "version": "8.0.1",
-      "description": "In-memory cache implementation of Microsoft.Extensions.Caching.Memory.IMemoryCache.",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "39D053A5A92F413D012F910DF6716CDAC2F1CACFD234531B956DFCD10F1A83EA8CB84D017D4C72E011F87C53DB27E33E9DC7C86F842EACDB1907CB895B448817"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "© Microsoft Corporation. All rights reserved.",
-      "purl": "pkg:nuget/Microsoft.Extensions.Caching.Memory@8.0.1",
-      "externalReferences": [
-        {
-          "url": "https://dot.net/",
-          "type": "website"
-        },
-        {
-          "url": "https://github.com/dotnet/runtime",
-          "type": "vcs"
-        }
-      ],
-      "properties": [
-        {
-          "name": "edustajavahti:sbom:assetScope",
-          "value": "runtime"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2",
-      "authors": [
-        {
-          "name": "Microsoft"
-        }
-      ],
-      "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
-      "version": "8.0.2",
-      "description": "Abstractions for dependency injection.\n\nCommonly Used Types:\nMicrosoft.Extensions.DependencyInjection.IServiceCollection",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "BA1960EF110AC7387A2A06EEFC02C59CE57B0FE58B3E0CCCB79B1C8F2150105C5D1F4B65E0ED95FF50D70F28142917C6A735B83F4E5406BB1D8F9DD1F9635D7D"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "© Microsoft Corporation. All rights reserved.",
-      "purl": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2",
-      "externalReferences": [
-        {
-          "url": "https://dot.net/",
-          "type": "website"
-        },
-        {
-          "url": "https://github.com/dotnet/runtime",
-          "type": "vcs"
-        }
-      ],
-      "properties": [
-        {
-          "name": "edustajavahti:sbom:assetScope",
-          "value": "runtime"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@8.0.2",
-      "authors": [
-        {
-          "name": "Microsoft"
-        }
-      ],
-      "name": "Microsoft.Extensions.Logging.Abstractions",
-      "version": "8.0.2",
-      "description": "Logging abstractions for Microsoft.Extensions.Logging.\n\nCommonly Used Types:\nMicrosoft.Extensions.Logging.ILogger\nMicrosoft.Extensions.Logging.ILoggerFactory\nMicrosoft.Extensions.Logging.ILogger<TCategoryName>\nMicrosoft.Extensions.Logging.LogLevel\nMicrosoft.Extensions.Logging.Logger<T>\nMicrosoft.Extensions.Logging.LoggerMessage\nMicrosoft.Extensions.Logging.Abstractions.NullLogger",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "F8B9DF3FA7B837CB5F2FA53A86BFD47279F81BC332DB55B8BB7EA14F55DFE2158F351D35199C0CC0E01C735F394DED2A3A8F1C85C3FF6EA1C3AB785BFBF362FD"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "© Microsoft Corporation. All rights reserved.",
-      "purl": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@8.0.2",
-      "externalReferences": [
-        {
-          "url": "https://dot.net/",
-          "type": "website"
-        },
-        {
-          "url": "https://github.com/dotnet/runtime",
-          "type": "vcs"
-        }
-      ],
-      "properties": [
-        {
-          "name": "edustajavahti:sbom:assetScope",
-          "value": "runtime"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Options@8.0.2",
-      "authors": [
-        {
-          "name": "Microsoft"
-        }
-      ],
-      "name": "Microsoft.Extensions.Options",
-      "version": "8.0.2",
-      "description": "Provides a strongly typed way of specifying and accessing settings using dependency injection.",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "CC0C10336580C9519740A042B1E42D391BCB32B63732163AE1161E1C5B55A4CD4A736E1902EB2A4DBB89D784B0ACF584B5042B4F3481A61DD30A4E229FB523C5"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "© Microsoft Corporation. All rights reserved.",
-      "purl": "pkg:nuget/Microsoft.Extensions.Options@8.0.2",
-      "externalReferences": [
-        {
-          "url": "https://dot.net/",
-          "type": "website"
-        },
-        {
-          "url": "https://github.com/dotnet/runtime",
-          "type": "vcs"
-        }
-      ],
-      "properties": [
-        {
-          "name": "edustajavahti:sbom:assetScope",
-          "value": "runtime"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0",
-      "authors": [
-        {
-          "name": "Microsoft"
-        }
-      ],
-      "name": "Microsoft.Extensions.Primitives",
-      "version": "8.0.0",
-      "description": "Primitives shared by framework extensions. Commonly used types include:\n\nCommonly Used Types:\nMicrosoft.Extensions.Primitives.IChangeToken\nMicrosoft.Extensions.Primitives.StringValues\nMicrosoft.Extensions.Primitives.StringSegment",
-      "scope": "required",
-      "hashes": [
-        {
-          "alg": "SHA-512",
-          "content": "1F5475CA3D3CE18463456DD135AFAC502D6F82FEA6E4E4814A61F86616C348DECF28B73D15C2BB276D1A3C039EA6064F75E1329F6F3A64CAA3520D70AB92C32D"
-        }
-      ],
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "copyright": "© Microsoft Corporation. All rights reserved.",
-      "purl": "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0",
-      "externalReferences": [
-        {
-          "url": "https://dot.net/",
-          "type": "website"
-        },
-        {
-          "url": "https://github.com/dotnet/runtime",
-          "type": "vcs"
-        }
-      ],
-      "properties": [
-        {
-          "name": "edustajavahti:sbom:assetScope",
-          "value": "runtime"
         }
       ]
     },
@@ -1193,12 +929,6 @@
         "pkg:nuget/Microsoft.Data.Sqlite.Core@8.0.11",
         "pkg:nuget/Microsoft.Data.Sqlite@8.0.11",
         "pkg:nuget/Microsoft.Extensions.ApiDescription.Server@6.0.5",
-        "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@8.0.0",
-        "pkg:nuget/Microsoft.Extensions.Caching.Memory@8.0.1",
-        "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Options@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0",
         "pkg:nuget/Microsoft.OpenApi@1.2.3",
         "pkg:nuget/Newtonsoft.Json@13.0.3",
         "pkg:nuget/PdfPig@0.1.16",
@@ -1216,7 +946,6 @@
     {
       "ref": "VoteCheck.Core@1.0.0",
       "dependsOn": [
-        "pkg:nuget/Microsoft.Extensions.Caching.Memory@8.0.1",
         "pkg:nuget/Newtonsoft.Json@13.0.3",
         "pkg:nuget/PdfPig@0.1.16"
       ]
@@ -1253,41 +982,6 @@
     },
     {
       "ref": "pkg:nuget/Microsoft.Extensions.ApiDescription.Server@6.0.5"
-    },
-    {
-      "ref": "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@8.0.0",
-      "dependsOn": [
-        "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:nuget/Microsoft.Extensions.Caching.Memory@8.0.1",
-      "dependsOn": [
-        "pkg:nuget/Microsoft.Extensions.Caching.Abstractions@8.0.0",
-        "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Options@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2"
-    },
-    {
-      "ref": "pkg:nuget/Microsoft.Extensions.Logging.Abstractions@8.0.2",
-      "dependsOn": [
-        "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2"
-      ]
-    },
-    {
-      "ref": "pkg:nuget/Microsoft.Extensions.Options@8.0.2",
-      "dependsOn": [
-        "pkg:nuget/Microsoft.Extensions.DependencyInjection.Abstractions@8.0.2",
-        "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0"
-      ]
-    },
-    {
-      "ref": "pkg:nuget/Microsoft.Extensions.Primitives@8.0.0"
     },
     {
       "ref": "pkg:nuget/Microsoft.OpenApi@1.2.3"

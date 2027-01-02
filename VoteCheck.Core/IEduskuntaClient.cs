@@ -5,8 +5,8 @@ using VoteCheck.Core.Models;
 
 namespace VoteCheck.Core
 {
-    // The upstream data surface VoteCheck depends on. Exists so the caching layer can be a
-    // decorator and so VoteCheck.Api can inject either implementation — see design.md §3.
+    // The upstream data surface VoteCheck depends on. Exists so the sync can be
+    // tested against a stand-in, without HTTP — see design.md §3.
     public interface IEduskuntaClient
     {
         // Members from the roster endpoint — which is **not** the sitting parliament, and

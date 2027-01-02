@@ -1,7 +1,7 @@
 # sbom
 
 `edustajavahti.cdx.json` is the software bill of materials for **Edustajavahti**, the
-deployed product — CycloneDX 1.6, JSON, 25 components, every dependency the container
+deployed product — CycloneDX 1.6, JSON, 19 components, every dependency the container
 image carries and not only the top-level ones.
 
 The product is named as it is placed on the market: `metadata.component.name` is
