@@ -44,7 +44,7 @@ api.eduskunta.fi ──▶ VoteCheck.Core ──▶ VoteSyncService ──▶ vo
 | Component | State |
 |-----------|-------|
 | `VoteCheckWeb` | The product. Razor Pages (`/`, `/vote/{id}`, `/vote/{id}/{party}`, `/mps`, `/mp/{id}`, `/search`), a `/api/v1` JSON surface with Swagger, the sync service, `/health`, `/robots.txt` and `/sitemap.xml`. Deployed as a single container on one UpCloud server in Helsinki, behind Cloudflare. |
-| `VoteCheck.Core` | The single boundary to api.eduskunta.fi: typed models, `EduskuntaClient`, `CachingEduskuntaClient`, archive enumeration through `/search`, and the matter lookup. |
+| `VoteCheck.Core` | The single boundary to api.eduskunta.fi: typed models, `EduskuntaClient`, archive enumeration through `/search`, and the matter lookup. |
 | `votecheck.db` | SQLite + FTS5 mirror, 2023 onward (~2,800 divisions and their ~199 ballots each, plus the matters behind them). Disposable: gitignored, rebuildable, one writer. |
 | `VoteCheck.Core.Tests` / `VoteCheckWeb.Tests` | MSTest against committed fixtures and a temp database built by the real schema. |
 
@@ -76,7 +76,7 @@ api.eduskunta.fi ──▶ VoteCheck.Core ──▶ VoteSyncService ──▶ vo
 api.eduskunta.fi ────▶ VoteCheck.Core ────▶ sync ────▶ votecheck.db
 /api/v1/... (new,      EduskuntaClient +    (Background    (SQLite + FTS5
 unauthenticated JSON)  typed models +        Service)       mirror; disposable,
-                       caching decorator                    rebuildable)
+                       matter lookup                        rebuildable)
                               │                                   │
                               ▼                                   ▼
                                                           VoteCheckWeb
@@ -93,9 +93,9 @@ unauthenticated JSON)  typed models +        Service)       mirror; disposable,
 Principles:
 
 - **One core library, many frontends.** `VoteCheck.Core` holds all
-  Eduskunta API access, typed domain models (`Mp`, `VotingSession`, `Vote`, `PartyDistribution`,
-  `MpActivitySummary`) and business logic. The web API and the browser UI both
-  consume it.
+  Eduskunta API access, typed domain models (`Mp`, `VotingSession`, `Vote`, `PartyDistribution`)
+  and the parsing of upstream documents. The sync consumes it; the web API and the browser UI
+  read the mirror the sync fills.
 - **API in the middle.** The browser talks to *our* API, never to api.eduskunta.fi directly. This
   lets us cache aggressively (immutable historical votes), shape friendly JSON, add computed
   endpoints (activity summaries), and stay comfortably within upstream's rate limit (see §3.1).
@@ -237,6 +237,10 @@ detour through the legacy table shape, since it has only months of runway left (
 > research missed: most "scalar" ballot fields are bilingual objects, and `uusimmat-aanestykset`
 > is a nested array. Whole solution builds; all tests pass (55 new + 71 legacy).
 >
+> **Since removed** ([#93](https://github.com/mashi89/VoteCheck/issues/93)):
+> `CachingEduskuntaClient` and `MpActivityService`. Both served live upstream payloads to
+> `VoteCheck.Api`; once every page and endpoint read the mirror (§7), nothing used them.
+>
 > **Deferred, deliberately:** the endpoints still unwrapped (matters, documents, `/search`,
 > reference data). Having already shipped two wrong shapes from documentation alone, these
 > should not be modeled until a live response for each has been captured — see §6.
@@ -253,13 +257,13 @@ detour through the legacy table shape, since it has only months of runway left (
   vote payload embeds the full ballot list, so this is a filter over `aanestystapahtumat`, not a
   separate lookup or index.
 - All I/O `async`/`await` end-to-end.
-- In-memory cache (`IMemoryCache`) — **done**, as `CachingEduskuntaClient`, a decorator rather
+- In-memory cache (`IMemoryCache`) — **done, since removed (#93)**, as `CachingEduskuntaClient`, a decorator rather
   than logic baked into the client. Completed votes and session votes get a long TTL (12 h) since
   they're immutable; MPs, matter votes and `uusimmat-aanestykset` get a short one (10 min).
   Concurrent callers for the same uncached key collapse onto one upstream fetch, so a traffic
   burst can't fan out into duplicate requests. Null results are not cached — a 404 today may be
   a real record tomorrow.
-- Per-MP derivation — **done**, as `MpActivityService`: `ExtractVotesFor` pulls an MP's ballot
+- Per-MP derivation — **done, since replaced by SQL in `Queries` (#93)**, as `MpActivityService`: `ExtractVotesFor` pulls an MP's ballot
   out of each division (subject from `kohta.otsikko`, not `aanestysotsikko`), and `Summarize`
   produces the Jaa/Ei/Tyhjä/Poissa counts and attendance rate behind the Step 2 activity
   endpoint. Annulled divisions are excluded; an empty window reports a null attendance rate

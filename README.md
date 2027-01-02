@@ -90,7 +90,7 @@ The solution (`VoteCheck.sln`) has four projects:
 | Project | Type | What it is |
 |---|---|---|
 | `VoteCheckWeb` | ASP.NET Core | **The product.** Razor Pages, `/api/v1`, the sync service and the SQLite mirror |
-| `VoteCheck.Core` | Class library | The single boundary to api.eduskunta.fi: typed models, `EduskuntaClient`, an `IMemoryCache` decorator, archive enumeration |
+| `VoteCheck.Core` | Class library | The single boundary to api.eduskunta.fi: typed models, `EduskuntaClient`, archive enumeration, the matter lookup, session minutes and committee reports |
 | `VoteCheck.Core.Tests` | MSTest | `VoteCheck.Core` against real captured responses, committed as fixtures |
 | `VoteCheckWeb.Tests` | MSTest | Queries, presentation and the chamber diagram against a temp database built by the real schema |
 
